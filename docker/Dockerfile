@@ -1,5 +1,5 @@
 ARG PYTHON_VERSION="3.10.19-slim-trixie"
-ARG NODE_VERSION="18.20-bullseye-slim"
+ARG NODE_VERSION="18.20-bookworm-slim"
 FROM node:${NODE_VERSION} AS frontend-builder
 
 COPY frontend/ /frontend/
