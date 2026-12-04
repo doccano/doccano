@@ -51,7 +51,7 @@ RUN mkdir -p /backend/staticfiles \
 
 ENV PYTHONDONTWRITEBYTECODE 1
 ENV PYTHONUNBUFFERED 1
-USER doccano:doccano
+USER 61000:61000
 VOLUME /backend/staticfiles
 
 ENTRYPOINT [ "/opt/bin/prod-django.sh" ]

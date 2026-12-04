@@ -49,7 +49,8 @@ RUN apt-get update \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
-RUN useradd -ms /bin/sh doccano
+RUN groupadd -g 1000 doccano \
+ && useradd -m -s /bin/sh -u 1000 -g 1000 doccano
 RUN mkdir /data \
  && chown doccano:doccano /data
 
@@ -68,6 +69,8 @@ ENV DATABASE_URL="sqlite:////data/doccano.db"
 
 ENV DEBUG="False"
 ENV STANDALONE="True"
+# Placeholder for standalone use. Supply the production secret at runtime.
+# hadolint ignore=DL3064
 ENV SECRET_KEY="change-me-in-production"
 ENV PORT="8000"
 ENV WORKERS="2"
@@ -75,7 +78,7 @@ ENV CELERY_WORKERS="2"
 ENV GOOGLE_TRACKING_ID=""
 ENV DJANGO_SETTINGS_MODULE="config.settings.production"
 
-USER doccano
+USER 1000:1000
 EXPOSE ${PORT}
 
 CMD ["/doccano/tools/run.sh"]
