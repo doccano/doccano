@@ -62,6 +62,10 @@ Click **Start annotation** in the navigation bar to start annotating the documen
 
 ![Annotating named entities.](./images/tutorial/annotation.png)
 
+### Unicode offsets in exported labels
+
+Label start and end offsets use JavaScript's UTF-16 code-unit indexing. Python string indices instead count Unicode code points. As a result, an emoji or another character outside the Basic Multilingual Plane occupies two UTF-16 code units but one Python character. If your dataset contains such characters, convert exported offsets from UTF-16 code units before using them to index Python strings.
+
 ## Export the dataset
 
 After finishing the annotation step, let's download the annotated data. 
