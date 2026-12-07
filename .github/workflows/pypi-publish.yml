@@ -35,20 +35,18 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.10'
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          version: '0.13.7'
       - name: Install dependencies
-        run: |
-          python -m pip install --upgrade pip
-          pip install poetry poetry-dynamic-versioning
-          poetry install
+        run: uv sync --locked
         working-directory: ./backend
       - name: collectstatic
         run: |
-          poetry run task collectstatic
+          uv run --locked task collectstatic
         working-directory: ./backend
       - name: Build a binary wheel and a source tarball
-        run: |
-          sed -e "s/, from = \"..\"//g" backend/pyproject.toml > pyproject.toml
-          poetry build
+        run: uv build backend --out-dir dist
       - name: Publish a Python distribution to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:

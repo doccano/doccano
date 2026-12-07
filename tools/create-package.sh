@@ -14,11 +14,9 @@ cp -r dist ../backend/client/
 
 # Install backend dependencies and collect static files
 cd ../backend
-poetry install
-poetry run task collectstatic
+uv sync --locked
+uv run --locked task collectstatic
 
 # Build Python package
 cd ..
-sed -e "s/, from = \"..\"//g" backend/pyproject.toml > pyproject.toml
-poetry build
-rm pyproject.toml
+uv build backend --out-dir dist

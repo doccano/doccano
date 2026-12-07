@@ -15,6 +15,7 @@ backend/filepond-temp-uploads
 backend/stored_uploads
 backend/staticfiles
 backend/venv
+backend/.venv
 backend/**/__pycache__/
 backend/.mypy_cache
 

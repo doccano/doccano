@@ -23,21 +23,15 @@ RUN apt-get update \
     unixodbc-dev=2.* \
     g++=4:* \
     libssl-dev=3.* \
-    curl=8.* \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
 
+COPY --from=ghcr.io/astral-sh/uv:0.13.7 /uv /usr/local/bin/uv
 WORKDIR /tmp
-COPY backend/pyproject.toml backend/poetry.lock /tmp/
-SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY backend/pyproject.toml backend/uv.lock /tmp/
 
-RUN pip install -U --no-cache-dir pip==25.3 \
- && curl -sSL https://install.python-poetry.org | POETRY_VERSION=1.5.1 python - \
- && export PATH="/root/.local/bin:$PATH" \
- && poetry export --without-hashes -o /requirements.txt \
- && echo "psycopg2-binary==2.8.6" >> /requirements.txt \
- && echo "django-heroku==0.3.1" >> /requirements.txt \
- && pip install --no-cache-dir -r /requirements.txt
+RUN uv export --locked --no-dev --no-emit-project --extra postgresql --group heroku --output-file /requirements.txt \
+ && uv pip sync --system --no-cache /requirements.txt
 
 FROM python:${PYTHON_VERSION} AS runtime
 
