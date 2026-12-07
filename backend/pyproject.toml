@@ -1,99 +1,107 @@
-[tool.poetry]
+[project]
 name = "doccano"
 version = "1.8.5"
 description = "doccano, text annotation tool for machine learning practitioners"
-authors = ["Hironsan <hiroki.nakayama.py@gmail.com>"]
+authors = [{ name = "Hironsan", email = "hiroki.nakayama.py@gmail.com" }]
 license = "MIT"
 readme = "README.md"
-homepage = "https://doccano.github.io/doccano/"
-repository = "https://github.com/doccano/doccano"
-documentation = "https://doccano.github.io/doccano/"
+requires-python = ">=3.10,<4.0"
 classifiers = [
     "Programming Language :: Python",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
 ]
-packages = [
-    { include = "backend", from = ".." },
-]
-include = [
-    "backend/client/dist/**/*",
-    "backend/staticfiles/**/*"
-]
-exclude = [
-    "backend/filepond-temp-uploads",
-    "backend/media",
-    "backend/db.sqlite3*",
-    "backend/poetry.lock"
+dependencies = [
+    "Django>=4.1.7,<5",
+    "furl>=2.1.3,<3",
+    "djangorestframework>=3.14.0,<4",
+    "django-filter>=22.1,<23",
+    "django-cors-headers>=3.13.0,<4",
+    "django-rest-polymorphic>=0.1.9,<0.2",
+    "chardet>=4.0.0,<5",
+    "pyexcel>=0.7.0,<0.8",
+    "seqeval>=1.2.2,<2",
+    "whitenoise>=6.0.0,<7",
+    "dj-database-url>=0.5.0,<0.6",
+    "pyexcel-xlsx>=0.6.0,<0.7",
+    "gunicorn>=23.0.0,<24",
+    "auto-labeling-pipeline>=0.1.21,<0.2",
+    "dj-rest-auth[with_social]>=2.2.5,<3",
+    "django-drf-filepond>=0.5.0,<0.6",
+    "celery>=5.2.3,<6",
+    "django-celery-results==2.4.0",
+    "SQLAlchemy>=1.4.31,<2",
+    "django-health-check>=3.16.5,<4",
+    "djangorestframework-xml>=2.0.0,<3",
+    "django-storages[google]>=1.13.1,<2",
+    "django-cleanup>=6.0.0,<7",
+    "filetype>=1.0.10,<2",
+    "flower>=1.2.0,<2",
+    "django-allauth>=0.52.0,<0.53",
+    "pydantic>=2.0.3,<3",
+    "environs>=14.5.0,<15",
+    "django-polymorphic>=4.9.0,<5",
+    "drf-yasg>=1.21.11,<2",
+    "pandas>=2.3.3,<3",
+    "waitress>=3.0.2,<4",
 ]
 
-[tool.poetry.extras]
+[project.urls]
+Homepage = "https://doccano.github.io/doccano/"
+Repository = "https://github.com/doccano/doccano"
+Documentation = "https://doccano.github.io/doccano/"
+
+[project.optional-dependencies]
 mssql = ["django-mssql-backend"]
-postgresql = ["psycopg2-binary"]
+postgresql = ["psycopg2-binary>=2.9,<3"]
 
-[tool.poetry.scripts]
-doccano = 'backend.cli:main'
+[project.scripts]
+doccano = "backend.cli:main"
 
-[tool.poetry.dependencies]
-python = ">=3.10,<4.0"
-Django = "^4.1.7"
-furl = "^2.1.3"
-djangorestframework = "^3.14.0"
-django-filter = "^22.1"
-django-cors-headers = "^3.13.0"
-django-rest-polymorphic = "^0.1.9"
-chardet = "^4.0.0"
-pyexcel = "^0.7.0"
-seqeval = "^1.2.2"
-whitenoise = "^6.0.0"
-dj-database-url = "^0.5.0"
-pyexcel-xlsx = "^0.6.0"
-gunicorn = "^23.0.0"
-auto-labeling-pipeline = "^0.1.21"
-dj-rest-auth = {extras = ["with_social"], version = "^2.2.5"}
-django-drf-filepond = "^0.5.0"
-celery = "^5.2.3"
-django-celery-results = "2.4.0"
-SQLAlchemy = "^1.4.31"
-django-health-check = "^3.16.5"
-djangorestframework-xml = "^2.0.0"
-django-storages = {extras = ["google"], version = "^1.13.1"}
-django-cleanup = "^6.0.0"
-filetype = "^1.0.10"
-flower = "^1.2.0"
-django-allauth = "^0.52.0"
-pydantic = "^2.0.3"
-environs = "^14.5.0"
-django-polymorphic = "^4.9.0"
-drf-yasg = "^1.21.11"
-pandas = "^2.3.3"
-waitress = "^3.0.2"
-
-[tool.poetry.dev-dependencies]
-model-mommy = "^2.0.0"
-coverage = "^6.3.1"
-flake8 = "^4.0.1"
-isort = {extras = ["pyproject"], version = "^5.10.1"}
-autopep8 = "^1.6.0"
-mypy = "^1.4.1"
-watchdog = "^2.1.6"
-pyproject-flake8 = "^0.0.1-alpha.2"
-types-chardet = "^4.0.3"
-types-requests = "^2.27.10"
-types-waitress = "^2.0.6"
-taskipy = "^1.10.1"
-unittest-xml-reporting = "^3.2.0"
-
-[tool.poetry.group.dev.dependencies]
-black = "^25.12.0"
+[dependency-groups]
+dev = [
+    "model-mommy>=2.0.0,<3",
+    "coverage>=6.3.1,<7",
+    "flake8>=4.0.1,<5",
+    "isort[pyproject]>=5.10.1,<6",
+    "autopep8>=1.6.0,<2",
+    "mypy>=1.4.1,<2",
+    "watchdog>=2.1.6,<3",
+    "pyproject-flake8>=0.0.1-alpha.2,<0.0.2",
+    "types-chardet>=4.0.3,<5",
+    "types-requests>=2.27.10,<3",
+    "types-waitress>=2.0.6,<3",
+    "taskipy>=1.10.1,<2",
+    "unittest-xml-reporting>=3.2.0,<4",
+    "black>=25.12.0,<26",
+]
+heroku = ["django-heroku==0.3.1"]
 
 [build-system]
-requires = ["poetry-core>=1.0.0"]
-build-backend = "poetry.core.masonry.api"
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
 
-[tool.poetry-dynamic-versioning]
-enable = false
+[tool.hatch.build]
+artifacts = ["/client/dist/**", "/staticfiles/**"]
+exclude = [
+    "/db.sqlite3*",
+    "/dist",
+    "/.gitignore",
+    "/PKG-INFO",
+    "/filepond-temp-uploads",
+    "/media",
+    "/stored_uploads",
+    "/.venv",
+    "/uv.lock",
+]
+
+[tool.hatch.build.targets.wheel]
+include = ["**"]
+dev-mode-dirs = [".."]
+
+[tool.hatch.build.targets.wheel.sources]
+"" = "backend"
 
 [tool.black]
 line-length = 120
@@ -101,6 +109,7 @@ target-version = ['py310']
 include = '\.pyi?$'
 
 [tool.flake8]
+extend-exclude = [".venv", "*/migrations"]
 max-line-length = 120
 max-complexity = 18
 ignore = "E203,E266,W503,E704"
@@ -117,6 +126,7 @@ exclude = [
 
 [tool.isort]
 profile = "black"
+extend_skip = [".venv", "migrations"]
 include_trailing_comma = true
 multi_line_output = 3
 known_first_party = [
@@ -151,8 +161,8 @@ known_local_folder = [
 ]
 
 [tool.taskipy.tasks]
-isort = "isort . -c --skip migrations"
-flake8 = "pflake8 --filename \"*.py\" --extend-exclude \"*/migrations\""
+isort = "isort . -c"
+flake8 = "pflake8 --filename \"*.py\""
 black = "black --check ."
 mypy = "mypy --namespace-packages --explicit-package-bases ."
 wait_for_db = "python manage.py wait_for_db"
