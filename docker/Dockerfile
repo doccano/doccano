@@ -1,4 +1,4 @@
-ARG PYTHON_VERSION="3.10.19-slim-trixie"
+ARG PYTHON_VERSION="3.12-slim-trixie"
 ARG NODE_VERSION="18.20-bookworm-slim"
 FROM node:${NODE_VERSION} AS frontend-builder
 
@@ -48,7 +48,7 @@ RUN groupadd -g 1000 doccano \
 RUN mkdir /data \
  && chown doccano:doccano /data
 
-COPY --from=backend-builder /usr/local/lib/python3.10/site-packages /usr/local/lib/python3.10/site-packages
+COPY --from=backend-builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=backend-builder /usr/local/bin/celery /usr/local/bin/celery
 COPY --from=backend-builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 

@@ -76,7 +76,7 @@ class Span(Label):
 
     def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
         self.full_clean()
-        super().save(force_insert, force_update, using, update_fields)
+        super().save(force_insert=force_insert, force_update=force_update, using=using, update_fields=update_fields)
 
     def is_overlapping(self, other: "Span"):
         return (
@@ -87,9 +87,9 @@ class Span(Label):
 
     class Meta:
         constraints = [
-            models.CheckConstraint(check=models.Q(start_offset__gte=0), name="startOffset >= 0"),
-            models.CheckConstraint(check=models.Q(end_offset__gte=0), name="endOffset >= 0"),
-            models.CheckConstraint(check=models.Q(start_offset__lt=models.F("end_offset")), name="start < end"),
+            models.CheckConstraint(condition=models.Q(start_offset__gte=0), name="startOffset >= 0"),
+            models.CheckConstraint(condition=models.Q(end_offset__gte=0), name="endOffset >= 0"),
+            models.CheckConstraint(condition=models.Q(start_offset__lt=models.F("end_offset")), name="start < end"),
         ]
 
 
@@ -121,7 +121,7 @@ class Relation(Label):
 
     def save(self, force_insert=False, force_update=False, using=None, update_fields=None):
         self.full_clean()
-        super().save(force_insert, force_update, using, update_fields)
+        super().save(force_insert=force_insert, force_update=force_update, using=using, update_fields=update_fields)
 
     def clean(self):
         same_example = self.from_id.example == self.to_id.example == self.example
@@ -141,10 +141,10 @@ class BoundingBox(Label):
 
     class Meta:
         constraints = [
-            models.CheckConstraint(check=models.Q(x__gte=0), name="x >= 0"),
-            models.CheckConstraint(check=models.Q(y__gte=0), name="y >= 0"),
-            models.CheckConstraint(check=models.Q(width__gte=0), name="width >= 0"),
-            models.CheckConstraint(check=models.Q(height__gte=0), name="height >= 0"),
+            models.CheckConstraint(condition=models.Q(x__gte=0), name="x >= 0"),
+            models.CheckConstraint(condition=models.Q(y__gte=0), name="y >= 0"),
+            models.CheckConstraint(condition=models.Q(width__gte=0), name="width >= 0"),
+            models.CheckConstraint(condition=models.Q(height__gte=0), name="height >= 0"),
         ]
 
 

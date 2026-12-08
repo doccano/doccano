@@ -1,4 +1,4 @@
-ARG PYTHON_VERSION="3.10.19-slim-trixie"
+ARG PYTHON_VERSION="3.12-slim-trixie"
 FROM python:${PYTHON_VERSION} AS backend-builder
 
 # hadolint ignore=DL3008
@@ -33,7 +33,7 @@ RUN apt-get update \
 RUN groupadd -g 61000 doccano \
   && useradd -g 61000 -l -M -s /bin/false -u 61000 doccano
 
-COPY --from=backend-builder /usr/local/lib/python3.10/site-packages /usr/local/lib/python3.10/site-packages
+COPY --from=backend-builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=backend-builder /usr/local/bin/celery /usr/local/bin/celery
 COPY --from=backend-builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 COPY --chown=doccano:doccano tools/ /opt/bin/

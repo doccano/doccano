@@ -11,7 +11,7 @@ The important doccano directories are:
 
 ## backend
 
-The `backend/` directory includes the backend's REST API code. These APIs are built by [Python 3.10+](https://www.python.org/) and [Django 4.0+](https://www.djangoproject.com). All of the packages are managed by [uv](https://docs.astral.sh/uv/). The directory structure of the backend follows mainly the [Django](https://www.djangoproject.com) structure. The following table shows the main files and directories:
+The `backend/` directory includes the backend's REST API code. These APIs are built by [Python 3.12+](https://www.python.org/) and [Django 6.x](https://www.djangoproject.com). All of the packages are managed by [uv](https://docs.astral.sh/uv/). The directory structure of the backend follows mainly the [Django](https://www.djangoproject.com) structure. The following table shows the main files and directories:
 
 | file or directory |                                                                                                                                            description                                                                                                                                             |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

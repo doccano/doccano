@@ -90,7 +90,7 @@ services:
       - network-frontend
 
   postgres:
-    image: postgres:13.3-alpine
+    image: postgres:15-alpine
     volumes:
       - postgres_data:/var/lib/postgresql/data/
     environment:

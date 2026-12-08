@@ -78,6 +78,8 @@ First, you need to install `psycopg2-binary` as an additional dependency:
 pip install psycopg2-binary
 ```
 
+Django 6.1 requires PostgreSQL 15 or later. If you have a PostgreSQL 13 data volume, migrate the database with `pg_upgrade` or dump and restore it into a new PostgreSQL 15 volume before starting the updated deployment.
+
 Next, set up PostgreSQL. You can set up PostgreSQL directly, but here we will use Docker. Let's run the `docker run` command with the user name(`POSTGRES_USER`), password(`POSTGRES_PASSWORD`), and database name(`POSTGRES_DB`). For other options, please refer to the [official documentation](https://hub.docker.com/_/postgres).
 
 ```bash
@@ -88,7 +90,7 @@ docker run -d \
   -e POSTGRES_DB=doccano \
   -v doccano-db:/var/lib/postgresql/data \
   -p 5432:5432 \
-  postgres:13.8-alpine
+  postgres:15-alpine
 ```
 
 Then, set `DATABASE_URL` environment variable according to your PostgreSQL credentials. The schema is in line with dj-database-url. Please refer to the [official documentation](https://github.com/jazzband/dj-database-url) for the detailed information.
@@ -220,7 +222,7 @@ cd doccano
 
 ### Backend
 
-The doccano backend is built in Python 3.10+ and uses [uv](https://docs.astral.sh/uv/) to manage dependencies.
+The doccano backend is built in Python 3.12+ and uses [uv](https://docs.astral.sh/uv/) to manage dependencies.
 
 First, install the backend dependencies:
 

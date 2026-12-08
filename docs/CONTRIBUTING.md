@@ -70,7 +70,7 @@ Explain the suggestion and include additional details to help developers underst
         $ git pull develop master && git push origin develop
         $ git checkout -b my-descriptive-branch-name
 
-    At this point, you may want to install your version of `doccano`. Use `uv` with Python 3.10+ to install the dependencies into a virtual environment:
+    At this point, you may want to install your version of `doccano`. Use `uv` with Python 3.12+ to install the dependencies into a virtual environment:
 
         $ cd backend
         $ uv sync --locked
