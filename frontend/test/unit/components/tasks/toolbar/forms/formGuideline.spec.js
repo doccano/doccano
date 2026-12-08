@@ -18,6 +18,6 @@ const factory = () => {
 describe('FormGuideline test', () => {
   it('display guideline text', () => {
     const wrapper = factory()
-    expect(wrapper.find('.tui-editor-contents').text()).toEqual('Hello')
+    expect(wrapper.find('.toastui-editor-contents').text()).toEqual('Hello')
   })
 })

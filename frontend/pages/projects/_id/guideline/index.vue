@@ -12,10 +12,11 @@
 <script>
 import '@/assets/style/editor.css'
 import { Editor } from '@toast-ui/vue-editor'
-import 'codemirror/lib/codemirror.css'
 import _ from 'lodash'
-import 'tui-editor/dist/tui-editor-contents.css'
-import 'tui-editor/dist/tui-editor.css'
+import '@toast-ui/editor/dist/toastui-editor.css'
+import '@toast-ui/editor/dist/i18n/de-de'
+import '@toast-ui/editor/dist/i18n/fr-fr'
+import '@toast-ui/editor/dist/i18n/zh-cn'
 
 export default {
   components: {
@@ -59,8 +60,8 @@ export default {
 </script>
 
 <style>
-.te-md-container .CodeMirror,
-.tui-editor-contents {
+.toastui-editor-md-container .ProseMirror,
+.toastui-editor-contents {
   font-size: 20px;
 }
 </style>
