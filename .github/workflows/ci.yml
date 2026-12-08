@@ -48,11 +48,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '18'
+          node-version: '24'
       - name: Install Yarn
         run: npm install -g yarn
       - name: Install npm modules
-        run: yarn install
+        run: yarn install --frozen-lockfile
       - name: Lint
         run: yarn lint
       - name: Prettier

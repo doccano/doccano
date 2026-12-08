@@ -1,3 +1,3 @@
 export default {
-  localeCode: 'de_DE'
+  localeCode: 'de-DE'
 }
