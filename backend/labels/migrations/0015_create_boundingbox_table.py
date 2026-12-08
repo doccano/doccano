@@ -44,18 +44,18 @@ class Migration(migrations.Migration):
         ),
         migrations.AddConstraint(
             model_name="boundingbox",
-            constraint=models.CheckConstraint(check=models.Q(("x__gte", 0)), name="x >= 0"),
+            constraint=models.CheckConstraint(condition=models.Q(("x__gte", 0)), name="x >= 0"),
         ),
         migrations.AddConstraint(
             model_name="boundingbox",
-            constraint=models.CheckConstraint(check=models.Q(("y__gte", 0)), name="y >= 0"),
+            constraint=models.CheckConstraint(condition=models.Q(("y__gte", 0)), name="y >= 0"),
         ),
         migrations.AddConstraint(
             model_name="boundingbox",
-            constraint=models.CheckConstraint(check=models.Q(("width__gte", 0)), name="width >= 0"),
+            constraint=models.CheckConstraint(condition=models.Q(("width__gte", 0)), name="width >= 0"),
         ),
         migrations.AddConstraint(
             model_name="boundingbox",
-            constraint=models.CheckConstraint(check=models.Q(("height__gte", 0)), name="height >= 0"),
+            constraint=models.CheckConstraint(condition=models.Q(("height__gte", 0)), name="height >= 0"),
         ),
     ]
