@@ -25,7 +25,7 @@ class Example(models.Model):
 
     @property
     def comment_count(self):
-        return Comment.objects.filter(example=self.id).count()
+        return self.comments.count()
 
     @property
     def data(self):
