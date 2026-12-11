@@ -1,3 +1,4 @@
+from django.db.models import Prefetch
 from django.shortcuts import get_object_or_404
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, generics, status
@@ -5,7 +6,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from examples.filters import ExampleFilter
-from examples.models import Example
+from examples.models import Assignment, Comment, Example, ExampleState
 from examples.serializers import ExampleSerializer
 from projects.models import Member, Project
 from projects.permissions import IsProjectAdmin, IsProjectStaffAndReadOnly
@@ -25,14 +26,25 @@ class ExampleList(generics.ListCreateAPIView):
         return get_object_or_404(Project, pk=self.kwargs["project_id"])
 
     def get_queryset(self):
-        member = get_object_or_404(Member, project=self.project, user=self.request.user)
+        project = self.project
+        member = get_object_or_404(Member, project=project, user=self.request.user)
         if member.is_admin():
-            return self.model.objects.filter(project=self.project)
-
-        queryset = self.model.objects.filter(project=self.project, assignments__assignee=self.request.user)
-        if self.project.random_order:
-            queryset = queryset.order_by("assignments__id")
-        return queryset
+            queryset = self.model.objects.filter(project=project)
+        else:
+            queryset = self.model.objects.filter(project=project, assignments__assignee=self.request.user)
+            if project.random_order:
+                queryset = queryset.order_by("assignments__id")
+        # is_confirmed only looks at the user's own state unless annotation is collaborative
+        states = ExampleState.objects.all()
+        if not project.collaborative_annotation:
+            states = states.filter(confirmed_by=self.request.user)
+        # the serializer reads these for every example
+        return queryset.select_related("project", "annotations_approved_by").prefetch_related(
+            Prefetch("states", queryset=states),
+            # only counted, by comment_count
+            Prefetch("comments", queryset=Comment.objects.only("id", "example")),
+            Prefetch("assignments", queryset=Assignment.objects.select_related("assignee")),
+        )
 
     def perform_create(self, serializer):
         serializer.save(project=self.project)
