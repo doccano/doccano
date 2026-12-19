@@ -27,7 +27,7 @@ def create_writer(file_format: str) -> writers.Writer:
         FastText.name: writers.FastTextWriter(),
     }
     if file_format not in mapping:
-        ValueError(f"Invalid format: {file_format}")
+        raise ValueError(f"Invalid format: {file_format}")
     return mapping[file_format]
 
 
