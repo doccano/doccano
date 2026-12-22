@@ -36,11 +36,10 @@ class ExampleSerializer(serializers.ModelSerializer):
 
     def get_is_confirmed(self, instance):
         user = self.context.get("request").user
+        states = instance.states.all()
         if instance.project.collaborative_annotation:
-            states = instance.states.all()
-        else:
-            states = instance.states.filter(confirmed_by_id=user.id)
-        return states.count() > 0
+            return len(states) > 0
+        return any(state.confirmed_by_id == user.id for state in states)
 
     def get_assignments(self, instance):
         return [
