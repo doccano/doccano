@@ -4,6 +4,7 @@ import unittest
 import pandas as pd
 from pandas.testing import assert_frame_equal
 
+from ..pipeline.factories import create_writer
 from ..pipeline.writers import CsvWriter, FastTextWriter, JsonlWriter, JsonWriter
 
 
@@ -57,3 +58,9 @@ class TestFastText(unittest.TestCase):
         writer.write(file, self.dataset)
         loaded_dataset = open(file, encoding="utf-8").read().strip()
         self.assertEqual(loaded_dataset, self.expected)
+
+
+class TestWriterFactory(unittest.TestCase):
+    def test_unsupported_format(self):
+        with self.assertRaisesRegex(ValueError, "Invalid format: bad-format"):
+            create_writer("bad-format")
