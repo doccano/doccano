@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import shutil
@@ -53,6 +54,25 @@ class TestTextFileParser(TestParser):
         parser = parsers.TextFileParser()
         expected = [{"text": content}]
         self.assert_record(content, parser, expected)
+
+
+class TestDetectEncoding(TestParser):
+    def create_large_file(self, content, encoding):
+        with open(self.test_file, "w", encoding=encoding) as f:
+            f.write(content)
+        self.assertGreater(os.path.getsize(self.test_file), io.DEFAULT_BUFFER_SIZE)
+
+    def test_large_file_not_in_utf8(self):
+        content = "".join(f"これは{i}番目の文章です。\n" for i in range(1000))
+        self.create_large_file(content, "shift_jis")
+        parser = parsers.TextFileParser()
+        self.assertEqual(next(parser.parse(self.test_file)), {"text": content})
+
+    def test_large_utf8_file_with_few_non_ascii_characters(self):
+        content = "".join(f"This is the sentence number {i}.\n" for i in range(1000)) + "café\n"
+        self.create_large_file(content, "utf-8")
+        parser = parsers.TextFileParser()
+        self.assertEqual(next(parser.parse(self.test_file)), {"text": content})
 
 
 class TestCsvParser(TestParser):
