@@ -1,3 +1,4 @@
+import codecs
 import csv
 import io
 import json
@@ -44,17 +45,28 @@ def detect_encoding(filename: str, buffer_size: int = io.DEFAULT_BUFFER_SIZE) ->
     # See: https://chardet.readthedocs.io/en/latest/usage.html
     with open(filename, "rb") as f:
         detector = UniversalDetector()
+        decoder = codecs.getincrementaldecoder("utf-8")()
+        is_utf8 = True
         while True:
             binary = f.read(buffer_size)
             detector.feed(binary)
+            if is_utf8:
+                try:
+                    decoder.decode(binary, final=binary == b"")
+                except UnicodeDecodeError:
+                    is_utf8 = False
             if binary == b"":
                 break
             if detector.done:
                 break
         if detector.done:
             return detector.result["encoding"] or "utf-8"
-        else:
+        if is_utf8:
             return "utf-8"
+        # The detector is not confident, but the file cannot be read as UTF-8,
+        # so take its best guess instead.
+        detector.close()
+        return detector.result["encoding"] or "utf-8"
 
 
 def decide_encoding(filename: str, encoding: str) -> str:
