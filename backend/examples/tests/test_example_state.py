@@ -1,9 +1,11 @@
+from django.conf import settings
 from rest_framework import status
 from rest_framework.reverse import reverse
 
 from .utils import make_doc, make_example_state
 from api.tests.utils import CRUDMixin
-from projects.tests.utils import prepare_project
+from projects.models import ProjectType
+from projects.tests.utils import make_project, prepare_project
 from users.tests.utils import make_user
 
 
@@ -64,3 +66,24 @@ class TestExampleStateConfirmCollaborative(CRUDMixin):
         for member in self.project.members:
             response = self.assert_fetch(member, status.HTTP_200_OK)
             self.assertEqual(response.data["count"], 1)
+
+
+class TestExampleStateOfAnotherProject(CRUDMixin):
+    def setUp(self):
+        other_project = make_project(ProjectType.DOCUMENT_CLASSIFICATION, ["other"], [settings.ROLE_PROJECT_ADMIN])
+        self.example = make_doc(other_project.item)
+        self.state = make_example_state(self.example, other_project.admin)
+
+    def assert_state_is_untouched(self, project):
+        self.url = reverse(viewname="example_state_list", args=[project.item.id, self.example.id])
+        for member in project.members:
+            response = self.assert_fetch(member, status.HTTP_200_OK)
+            self.assertEqual(response.data["count"], 0)
+            self.assert_create(member, status.HTTP_404_NOT_FOUND)
+        self.assertEqual(list(self.example.states.all()), [self.state])
+
+    def test_does_not_confirm_example(self):
+        self.assert_state_is_untouched(prepare_project())
+
+    def test_does_not_confirm_example_from_collaborative_project(self):
+        self.assert_state_is_untouched(prepare_project(collaborative_annotation=True))

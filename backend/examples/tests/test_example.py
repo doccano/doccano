@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils.http import urlencode
@@ -6,8 +7,9 @@ from rest_framework.reverse import reverse
 
 from .utils import make_assignment, make_comment, make_doc, make_example_state
 from api.tests.utils import CRUDMixin
+from examples.models import Example
 from projects.models import ProjectType
-from projects.tests.utils import prepare_project
+from projects.tests.utils import make_project, prepare_project
 from users.tests.utils import make_user
 
 
@@ -201,3 +203,25 @@ class TestExampleDetail(CRUDMixin):
 
     def test_denies_non_project_member_to_delete_example(self):
         self.assert_delete(self.non_member, status.HTTP_403_FORBIDDEN)
+
+
+class TestExampleDetailOfAnotherProject(CRUDMixin):
+    def setUp(self):
+        self.project = prepare_project(task=ProjectType.DOCUMENT_CLASSIFICATION)
+        other_project = make_project(ProjectType.DOCUMENT_CLASSIFICATION, ["other"], [settings.ROLE_PROJECT_ADMIN])
+        self.example = make_doc(other_project.item)
+        self.data = {"text": "changed"}
+        self.url = reverse(viewname="example_detail", args=[self.project.item.id, self.example.id])
+
+    def test_does_not_return_example(self):
+        for member in self.project.members:
+            self.assert_fetch(member, status.HTTP_404_NOT_FOUND)
+
+    def test_does_not_update_example(self):
+        self.assert_update(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.example.refresh_from_db()
+        self.assertEqual(self.example.text, "example")
+
+    def test_does_not_delete_example(self):
+        self.assert_delete(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.assertTrue(Example.objects.filter(pk=self.example.pk).exists())
