@@ -48,6 +48,21 @@ class TestExampleListAPI(CRUDMixin):
     def test_denies_unauthenticated_user_to_create_example(self):
         self.assert_create(expected=status.HTTP_403_FORBIDDEN)
 
+    def test_pages_do_not_overlap_when_sort_values_are_equal(self):
+        annotator = self.project.annotator
+        for _ in range(9):
+            make_assignment(self.project.item, make_doc(self.project.item), annotator)
+        Example.objects.update(created_at=self.example.created_at, score=100)
+        expected = list(Example.objects.order_by("id").values_list("id", flat=True))
+        self.client.force_login(annotator)
+        for ordering in ["", "created_at", "-created_at", "score", "-score"]:
+            with self.subTest(ordering=ordering):
+                ids = []
+                for offset in range(0, len(expected), 2):
+                    response = self.client.get(self.url, {"limit": 2, "offset": offset, "ordering": ordering})
+                    ids.extend(item["id"] for item in response.data["results"])
+                self.assertEqual(ids, expected)
+
     def test_example_is_not_approved_if_another_user_approve_it(self):
         make_example_state(self.example, self.project.admin)
         response = self.assert_fetch(self.project.annotator, status.HTTP_200_OK)
