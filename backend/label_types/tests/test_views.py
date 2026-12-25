@@ -103,6 +103,12 @@ class TestLabelDetailAPI(CRUDMixin):
         response = self.assert_update(self.project.admin, status.HTTP_200_OK)
         self.assertEqual(response.data["text"], self.data["text"])
 
+    def test_label_lookup_is_scoped_to_the_project(self):
+        other_project = prepare_project(ProjectType.DOCUMENT_CLASSIFICATION)
+        self.url = reverse(viewname="category_type", args=[other_project.item.id, self.label.id])
+        self.assert_fetch(other_project.admin, status.HTTP_404_NOT_FOUND)
+        self.assert_update(other_project.admin, status.HTTP_404_NOT_FOUND)
+
     def test_denies_project_staff_to_update_label(self):
         for member in self.project.staffs:
             self.assert_update(member, status.HTTP_403_FORBIDDEN)

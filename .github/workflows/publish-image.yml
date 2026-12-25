@@ -57,7 +57,7 @@ jobs:
           tags: doccano/doccano:backend
           labels: ${{ steps.docker_meta.outputs.labels }}
 
-      - name: Build a frontend image and push
+      - name: Build an Nginx image and push
         uses: docker/build-push-action@v3
         with:
           context: .

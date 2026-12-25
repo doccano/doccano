@@ -5,7 +5,7 @@ The important doccano directories are:
 ```bash
 ├── backend/
 ├── docker/
-├── frontend/
+├── frontend-react/
 └── tools/
 ```
 
@@ -54,7 +54,6 @@ Also, you can set the following environment variables:
 | .env.example            | The example of `.env` file. This is used only in `docker-compose.prod.yml`.                                              |
 | docker-compose.prod.yml | This file contains Docker Compose configuration to run a production environment. We adopted the three tier architecture. |
 | Dockerfile              | The dockerfile. You can pull the image from [doccano/doccano](https://hub.docker.com/r/doccano/doccano).                 |
-| Dockerfile.heroku       | The dockerfile for Heroku.                                                                                               |
 | Dockerfile.nginx        | The dockerfile to build nginx container. This is used only in `docker-compose.prod.yml`.                                 |
 | Dockerfile.prod         | The dockerfile to build application container. This is used only in `docker-compose.prod.yml`.                           |
 
@@ -66,9 +65,9 @@ On the other hand, the one of the `Dockerfile` is as follows:
 
 ![](images/developer_guide/architecture_docker.png)
 
-## frontend
+## frontend-react
 
-The `frontend/` directory contains frontend code. The `frontend` directory structure follows the [Nuxt.js](https://ru.nuxtjs.org) structure. See the [Nuxt.js documentation](https://nuxtjs.org/guide/directory-structure/) for details.
+The `frontend-react/` directory contains the React application. Vite runs the development server and builds the application that Django serves. See the [installation guide](./install_and_upgrade_doccano.md#frontend) for setup.
 
 ## tools
 
@@ -76,7 +75,7 @@ The `tools` directory contains some shell scripts. They are mainly used in Docke
 
 |       file        |                                                     description                                                      |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
-| create-package.sh | This script creates doccano's Python package. Note that Yarn and uv must already be installed.                   |
+| create-package.sh | This script builds doccano's Python package and requires pnpm and uv.                                             |
 | heroku.sh         | This script is used to create django's superuser in Heroku.                                                          |
 | prod-celery.sh    | This script is used to run celery in `docker-compose.prod.yml`.                                                      |
 | prod-flower.sh    | This script is used to run Flower in `docker-compose.prod.yml`.                                                      |

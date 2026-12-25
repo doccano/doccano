@@ -1,6 +1,6 @@
 [project]
 name = "doccano"
-version = "1.8.5"
+version = "1.8.7"
 description = "doccano, text annotation tool for machine learning practitioners"
 authors = [{ name = "Hironsan", email = "hiroki.nakayama.py@gmail.com" }]
 license = "MIT"
@@ -62,7 +62,7 @@ dev = [
     "model-mommy>=2.0.0,<3",
     "coverage>=6.3.1,<7",
     "flake8>=7.0,<8",
-    "isort[pyproject]>=5.10.1,<6",
+    "isort>=5.10.1,<6",
     "autopep8>=1.6.0,<2",
     "mypy>=1.4.1,<2",
     "watchdog>=2.1.6,<3",
@@ -81,7 +81,7 @@ requires = ["hatchling>=1.27,<2"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build]
-artifacts = ["/client/dist/**", "/staticfiles/**"]
+artifacts = ["/client/react/dist/**", "/staticfiles/**"]
 exclude = [
     "/db.sqlite3*",
     "/dist",
@@ -117,10 +117,7 @@ filename = "*.py"
 python_version = "3.12"
 ignore_missing_imports = true
 show_error_codes = true
-exclude = [
-    "migrations",
-    "config",
-]
+exclude = ["migrations", "config"]
 
 [tool.isort]
 profile = "black"
@@ -140,7 +137,7 @@ known_first_party = [
     "projects",
     "roles",
     "users",
-    "social"
+    "social",
 ]
 known_local_folder = [
     "api",
@@ -155,7 +152,7 @@ known_local_folder = [
     "projects",
     "roles",
     "users",
-    "social"
+    "social",
 ]
 
 [tool.taskipy.tasks]

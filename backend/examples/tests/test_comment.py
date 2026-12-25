@@ -3,6 +3,7 @@ from rest_framework.reverse import reverse
 
 from .utils import make_comment, make_doc
 from api.tests.utils import CRUDMixin
+from examples.models import Comment
 from projects.tests.utils import prepare_project
 from users.tests.utils import make_user
 
@@ -40,6 +41,12 @@ class TestCommentListDocAPI(CRUDMixin):
 
     def test_denies_unauthenticated_user_to_create_comment(self):
         self.assert_create(expected=status.HTTP_403_FORBIDDEN)
+
+    def test_cannot_create_comment_for_example_from_another_project(self):
+        other_doc = make_doc(prepare_project().item)
+        self.url = reverse(viewname="comment_list", args=[self.project.item.id]) + f"?example={other_doc.id}"
+        self.assert_create(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.assertFalse(other_doc.comments.exists())
 
 
 class TestCommentListProjectAPI(CRUDMixin):
@@ -81,6 +88,21 @@ class TestCommentListProjectAPI(CRUDMixin):
     def test_denies_unauthenticated_user_to_delete_comments(self):
         self.assert_fetch(expected=status.HTTP_403_FORBIDDEN)
 
+    def test_bulk_delete_keeps_other_authors_comments_and_comments_from_other_projects(self):
+        other_project = prepare_project()
+        other_comment = make_comment(self.doc, self.project.annotator)
+        comment_outside_project = make_comment(make_doc(other_project.item), self.project.admin)
+        my_comment = self.doc.comments.get(user=self.project.admin)
+
+        self.client.force_login(self.project.admin)
+        response = self.client.delete(
+            self.url, data={"ids": [my_comment.id, other_comment.id, comment_outside_project.id]}, format="json"
+        )
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertFalse(Comment.objects.filter(pk=my_comment.id).exists())
+        self.assertTrue(Comment.objects.filter(pk=other_comment.id).exists())
+        self.assertTrue(Comment.objects.filter(pk=comment_outside_project.id).exists())
+
 
 class TestCommentDetailAPI(CRUDMixin):
     def setUp(self):
@@ -108,6 +130,13 @@ class TestCommentDetailAPI(CRUDMixin):
     def test_allows_comment_owner_to_update_comment(self):
         response = self.assert_update(self.project.admin, status.HTTP_200_OK)
         self.assertEqual(response.data["text"], self.data["text"])
+
+    def test_comment_detail_is_scoped_to_project(self):
+        other_project = prepare_project()
+        comment = make_comment(make_doc(other_project.item), self.project.admin)
+        self.url = reverse(viewname="comment_detail", args=[self.project.item.id, comment.id])
+        self.assert_update(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.assert_delete(self.project.admin, status.HTTP_404_NOT_FOUND)
 
     def test_denies_non_comment_owner_to_update_comment(self):
         for member in self.project.staffs:

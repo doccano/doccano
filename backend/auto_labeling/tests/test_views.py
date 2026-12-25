@@ -146,6 +146,13 @@ class TestConfigCreation(CRUDMixin):
         response = self.assert_fetch(self.project.admin, status.HTTP_200_OK)
         self.assertEqual(len(response.data), 1)
 
+    def test_config_detail_is_scoped_to_project(self):
+        config = mommy.make("AutoLabelingConfig", task_type="Category")
+        self.url = reverse(viewname="auto_labeling_config", args=[self.project.item.id, config.id])
+        self.assert_fetch(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.assert_update(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.assert_delete(self.project.admin, status.HTTP_404_NOT_FOUND)
+
 
 class TestAutomatedLabeling(CRUDMixin):
     def setUp(self):
@@ -211,6 +218,20 @@ class TestAutomatedLabeling(CRUDMixin):
         mommy.make("AutoLabelingConfig", task_type="Category")
         self.assert_create(self.project.admin, status.HTTP_201_CREATED)
         self.assertEqual(Category.objects.count(), 0)
+
+    def test_member_can_check_availability_without_receiving_config(self):
+        mommy.make("AutoLabelingConfig", task_type="Category")
+        self.assertEqual(
+            self.assert_fetch(self.project.annotator, status.HTTP_200_OK).data,
+            {"configured": False},
+        )
+        mommy.make("AutoLabelingConfig", task_type="Category", project=self.project.item)
+        self.assertEqual(
+            self.assert_fetch(self.project.annotator, status.HTTP_200_OK).data,
+            {"configured": True},
+        )
+        self.client.logout()
+        self.assert_fetch()
 
 
 class TestAutomatedSpanLabeling(CRUDMixin):

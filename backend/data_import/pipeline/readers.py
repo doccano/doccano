@@ -87,4 +87,8 @@ class Reader(BaseReader):
 
     @property
     def errors(self) -> List[FileParseException]:
-        return self.parser.errors
+        upload_names = {filename.full_path: filename.upload_name for filename in self.filenames}
+        return [
+            FileParseException(upload_names.get(error.filename, error.filename), error.line_num, error.message)
+            for error in self.parser.errors
+        ]

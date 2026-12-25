@@ -56,7 +56,7 @@ You can customize doccano to suit your needs. The architecture of doccano consis
 |      Module      |                 Technology                  |                Description                 |
 | ---------------- | ------------------------------------------- | ------------------------------------------ |
 | [doccano backend](https://github.com/doccano/doccano/tree/master/backend)  | Python, [Django](https://www.djangoproject.com/), and [Django Rest Framework](https://www.django-rest-framework.org/)   | Perform data labeling via REST APIs.              |
-| [doccano frontend](https://github.com/doccano/doccano/tree/master/frontend) | Javascript web app using [Vue.js](https://vuejs.org/) and [Nuxt.js](https://nuxtjs.org/) | Perform data labeling in a user interface. |
+| [doccano frontend](https://github.com/doccano/doccano/tree/master/frontend-react) | React web app built with Vite | Perform data labeling in a user interface. |
 
 ## Contact
 If you get stuck, check the [FAQ](faq.md).

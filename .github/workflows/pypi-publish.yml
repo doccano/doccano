@@ -14,23 +14,15 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v4
-      - name: Preparation
-        run: |
-          mkdir backend/client
-      - name: Fix up git URLs
-        run: echo -e '[url "https://github.com/"]\n  insteadOf = "git@github.com:"' >> ~/.gitconfig
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend-react/package.json
       - name: Use Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '24'
-      - name: Build with Node.js
-        run: |
-          yarn install --frozen-lockfile
-          yarn build
-          cp -r dist ../backend/client/
-        working-directory: ./frontend
-        env:
-          PUBLIC_PATH: '/static/_nuxt/'
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend-react/pnpm-lock.yaml
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
         with:
@@ -38,15 +30,8 @@ jobs:
       - uses: astral-sh/setup-uv@v10.3.0
         with:
           version: '0.13.7'
-      - name: Install dependencies
-        run: uv sync --locked
-        working-directory: ./backend
-      - name: collectstatic
-        run: |
-          uv run --locked task collectstatic
-        working-directory: ./backend
       - name: Build a binary wheel and a source tarball
-        run: uv build backend --out-dir dist
+        run: ./tools/create-package.sh
       - name: Publish a Python distribution to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:

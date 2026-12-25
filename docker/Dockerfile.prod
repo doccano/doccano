@@ -1,4 +1,13 @@
 ARG PYTHON_VERSION="3.12-slim-trixie"
+ARG NODE_VERSION="24-bookworm-slim"
+FROM node:${NODE_VERSION} AS frontend-builder
+
+WORKDIR /app/frontend-react
+COPY frontend-react/package.json frontend-react/pnpm-lock.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
+COPY frontend-react/ ./
+RUN pnpm build
+
 FROM python:${PYTHON_VERSION} AS backend-builder
 
 # hadolint ignore=DL3008
@@ -38,14 +47,14 @@ COPY --from=backend-builder /usr/local/bin/celery /usr/local/bin/celery
 COPY --from=backend-builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 COPY --chown=doccano:doccano tools/ /opt/bin/
 COPY --chown=doccano:doccano backend/ /backend/
+COPY --from=frontend-builder /app/backend/client/react/dist /backend/client/react/dist
 RUN mkdir -p /backend/staticfiles \
-  && mkdir -p /backend/client/dist/static \
   && mkdir -p /backend/media \
   && mkdir -p /backend/filepond-temp-uploads \
   && chown -R doccano:doccano /backend/
 
-ENV PYTHONDONTWRITEBYTECODE 1
-ENV PYTHONUNBUFFERED 1
+ENV PYTHONDONTWRITEBYTECODE=1
+ENV PYTHONUNBUFFERED=1
 USER 61000:61000
 VOLUME /backend/staticfiles
 

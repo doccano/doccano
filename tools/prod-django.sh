@@ -9,11 +9,7 @@ if [[ -z "${ADMIN_EMAIL}" ]]; then echo "Missing ADMIN_EMAIL environment variabl
 set -o nounset
 
 echo "Making staticfiles"
-static_dir=staticfiles
-if [[ ! -d $static_dir ]] || [[ -z $(ls -A $static_dir) ]]; then
-  echo "Executing collectstatic"
-  python manage.py collectstatic --noinput;
-fi
+python manage.py collectstatic --noinput
 
 echo "Initializing database"
 python manage.py wait_for_db

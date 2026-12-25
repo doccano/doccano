@@ -60,10 +60,12 @@ class ConfigList(generics.ListCreateAPIView):
 
 
 class ConfigDetail(generics.RetrieveUpdateDestroyAPIView):
-    queryset = AutoLabelingConfig.objects.all()
     serializer_class = AutoLabelingConfigSerializer
     lookup_url_kwarg = "config_id"
     permission_classes = [IsAuthenticated & IsProjectAdmin]
+
+    def get_queryset(self):
+        return AutoLabelingConfig.objects.filter(project_id=self.kwargs["project_id"])
 
 
 class RestAPIRequestTesting(APIView):
@@ -150,6 +152,10 @@ class LabelMapperTesting(APIView):
 class AutomatedLabeling(generics.CreateAPIView):
     permission_classes = [IsAuthenticated & IsProjectMember]
     swagger_schema = None
+
+    def get(self, request, *args, **kwargs):
+        configured = AutoLabelingConfig.objects.filter(project_id=self.kwargs["project_id"]).exists()
+        return Response({"configured": configured})
 
     def create(self, request, *args, **kwargs):
         project = get_object_or_404(Project, pk=self.kwargs["project_id"])

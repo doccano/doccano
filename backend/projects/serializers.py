@@ -1,3 +1,4 @@
+from django.db import transaction
 from rest_framework import serializers
 from rest_polymorphic.serializers import PolymorphicSerializer
 
@@ -48,7 +49,9 @@ class TagSerializer(serializers.ModelSerializer):
 
 
 class ProjectSerializer(serializers.ModelSerializer):
+    guideline = serializers.CharField(required=False, allow_blank=True, trim_whitespace=False)
     tags = TagSerializer(many=True, required=False)
+    tag_names = serializers.ListField(child=serializers.CharField(), required=False, write_only=True)
     author = serializers.SerializerMethodField()
 
     @classmethod
@@ -74,6 +77,7 @@ class ProjectSerializer(serializers.ModelSerializer):
             "allow_member_to_create_label_type",
             "is_text_project",
             "tags",
+            "tag_names",
         ]
         read_only_fields = (
             "created_at",
@@ -83,16 +87,26 @@ class ProjectSerializer(serializers.ModelSerializer):
         )
 
     def create(self, validated_data):
+        validated_data.pop("tag_names", None)
         tags = TagSerializer(data=validated_data.pop("tags", []), many=True)
         project = self.Meta.model.objects.create(**validated_data)
         tags.is_valid()
         tags.save(project=project)
         return project
 
+    @transaction.atomic
     def update(self, instance, validated_data):
-        # Don't update tags. Please use TagAPI.
+        # Keep the legacy nested tags payload compatible with existing project updates.
         validated_data.pop("tags", None)
-        return super().update(instance, validated_data)
+        tag_names = validated_data.pop("tag_names", None)
+        project = super().update(instance, validated_data)
+        if tag_names is not None:
+            project.tags.exclude(text__in=tag_names).delete()
+            existing_names = set(project.tags.values_list("text", flat=True))
+            Tag.objects.bulk_create(
+                Tag(project=project, text=name) for name in dict.fromkeys(tag_names) if name not in existing_names
+            )
+        return project
 
 
 class TextClassificationProjectSerializer(ProjectSerializer):

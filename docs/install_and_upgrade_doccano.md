@@ -266,29 +266,15 @@ Did you pass the test? Great!
 
 ### Frontend
 
-The doccano frontend is built in Node.js and uses [Yarn](https://yarnpkg.com/) as a package manager. If you haven't installed them yet, please see [Node.js](https://nodejs.org/en/) and [Yarn](https://yarnpkg.com/) documentation.
-
-First, to install the defined dependencies for our project, just run the `install` command.
+Use Node.js 24 and pnpm for the React frontend. With Django running on port 8000, run these commands in a separate terminal:
 
 ```bash
-cd frontend
-yarn install
+cd frontend-react
+pnpm install --frozen-lockfile
+pnpm dev
 ```
 
-Then run the `dev` command to serve with hot reload at <localhost:3000>:
-
-```bash
-yarn dev
-```
-
-After you change the code, don't forget to run 
-the following commands to ensure code consistency:
-
-```bash
-yarn lintfix
-yarn precommit
-yarn fix:prettier
-```
+Open <http://localhost:5173/>. To check changes, run `pnpm lint`, `pnpm format:check`, and `pnpm build`.
 
 ### How to create a Python package
 
@@ -298,7 +284,7 @@ During development, you may want to create a Python package and verify it works 
 ./tools/create-package.sh
 ```
 
-This command builds the frontend, copies the files, and packages them. This will take a few minutes. After finishing the command, you will find `sdist` and `wheel` in `backend/dist`:
+This command builds React, collects the static files, and writes a source distribution and wheel to the repository’s `dist/` directory:
 
 ```bash
 Building doccano (1.5.5.post335.dev0+6be6d198)

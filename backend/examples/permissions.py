@@ -7,4 +7,4 @@ class IsOwnComment(BasePermission):
         if request.user.is_superuser:
             return True
 
-        return obj.user.id == request.user.id
+        return obj.user_id == request.user.id

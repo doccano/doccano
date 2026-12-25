@@ -67,11 +67,17 @@ class CategoryTypeList(LabelList):
     serializer_class = CategoryTypeSerializer
 
 
-class CategoryTypeDetail(generics.RetrieveUpdateDestroyAPIView):
-    queryset = CategoryType.objects.all()
-    serializer_class = CategoryTypeSerializer
+class LabelTypeDetail(generics.RetrieveUpdateDestroyAPIView):
     lookup_url_kwarg = "label_id"
     permission_classes = [IsAuthenticated & (IsProjectAdmin | IsProjectStaffAndReadOnly)]
+
+    def get_queryset(self):
+        return super().get_queryset().filter(project_id=self.kwargs["project_id"])
+
+
+class CategoryTypeDetail(LabelTypeDetail):
+    queryset = CategoryType.objects.all()
+    serializer_class = CategoryTypeSerializer
 
 
 class SpanTypeList(LabelList):
@@ -79,11 +85,9 @@ class SpanTypeList(LabelList):
     serializer_class = SpanTypeSerializer
 
 
-class SpanTypeDetail(generics.RetrieveUpdateDestroyAPIView):
+class SpanTypeDetail(LabelTypeDetail):
     queryset = SpanType.objects.all()
     serializer_class = SpanTypeSerializer
-    lookup_url_kwarg = "label_id"
-    permission_classes = [IsAuthenticated & (IsProjectAdmin | IsProjectStaffAndReadOnly)]
 
 
 class RelationTypeList(LabelList):
@@ -91,11 +95,9 @@ class RelationTypeList(LabelList):
     serializer_class = RelationTypeSerializer
 
 
-class RelationTypeDetail(generics.RetrieveUpdateDestroyAPIView):
+class RelationTypeDetail(LabelTypeDetail):
     queryset = RelationType.objects.all()
     serializer_class = RelationTypeSerializer
-    lookup_url_kwarg = "label_id"
-    permission_classes = [IsAuthenticated & (IsProjectAdmin | IsProjectStaffAndReadOnly)]
 
 
 class LabelUploadAPI(APIView):

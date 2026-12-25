@@ -1,0 +1,88 @@
+.guideline-editor {
+  --basePageBg: var(--card);
+  --baseBase: var(--card);
+  --baseBgSubtle: var(--muted);
+  --baseLine: var(--border);
+  --baseText: var(--muted-foreground);
+  --baseTextContrast: var(--foreground);
+  color: var(--foreground);
+}
+
+.mdxeditor.guideline-editor {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.guideline-editor [role="toolbar"] {
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.guideline-editor-content,
+.guideline-editor .cm-content {
+  min-height: 20rem;
+}
+
+.guideline-editor-content {
+  overflow-wrap: anywhere;
+}
+
+.guideline-editor-content :is(h1, h2, h3, h4, h5, h6) {
+  margin-block: 0.85em 0.35em;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.guideline-editor-content h1 {
+  font-size: 2em;
+}
+.guideline-editor-content h2 {
+  font-size: 1.5em;
+}
+.guideline-editor-content h3 {
+  font-size: 1.25em;
+}
+.guideline-editor-content h4 {
+  font-size: 1.125em;
+}
+.guideline-editor-content h5 {
+  font-size: 1em;
+}
+.guideline-editor-content h6 {
+  font-size: 0.875em;
+}
+
+.guideline-editor-content :is(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+
+.guideline-editor-content ul {
+  list-style-type: disc;
+}
+
+.guideline-editor-content ul ul {
+  list-style-type: circle;
+}
+
+.guideline-editor-content ol {
+  list-style-type: decimal;
+}
+
+.guideline-editor.dark-theme .cm-editor {
+  background-color: var(--card);
+  color: var(--foreground);
+}
+
+.guideline-editor.dark-theme .cm-editor .cm-line span {
+  color: var(--foreground);
+}
+
+.guideline-editor.dark-theme .cm-editor .cm-gutters {
+  color: var(--muted-foreground);
+  border-color: var(--border);
+}
+
+.guideline-editor.dark-theme .cm-editor .cm-cursor {
+  border-left-color: var(--foreground);
+}

@@ -1,4 +1,6 @@
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404
+from django_drf_filepond.views import RevertView
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -8,6 +10,13 @@ from .celery_tasks import import_dataset
 from .pipeline.catalog import Options
 from projects.models import Project
 from projects.permissions import IsProjectAdmin
+
+
+class RevertTemporaryUpload(RevertView):
+    def delete(self, request):
+        response = super().delete(request)
+        # Avoid rendering None as a body on FilePond's 204 response.
+        return HttpResponse(status=response.status_code, content_type="text/plain")
 
 
 class DatasetCatalog(APIView):
