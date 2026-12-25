@@ -67,7 +67,7 @@ class ExampleList(generics.ListCreateAPIView):
         examples = self.filter_queryset(self.get_queryset())
         if not examples.filter(pk=example_id).exists():
             return Response({"offset": None})
-        ids = examples.values_list("pk", flat=True).iterator()
+        ids = examples.prefetch_related(None).values_list("pk", flat=True).iterator()
         offset = next((index for index, item_id in enumerate(ids) if item_id == example_id), None)
         return Response({"offset": offset})
 
