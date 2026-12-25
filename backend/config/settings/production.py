@@ -1,6 +1,9 @@
 from .base import *  # noqa: F401,F403
+from .base import env
+from .secret_key import validate_production_secret_key
 
 DEBUG = False
+SECRET_KEY = validate_production_secret_key(env("SECRET_KEY", ""))
 
 LOGGING = {
     "version": 1,

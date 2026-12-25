@@ -10,6 +10,7 @@ from django.core import management
 from environs import Env
 
 from .config.celery import app
+from .config.settings.secret_key import ensure_standalone_secret_key
 
 env = Env()
 DOCCANO_HOME = os.path.expanduser(os.environ.get("DOCCANO_HOME", "~/doccano"))
@@ -173,6 +174,7 @@ def main():
     if hasattr(args, "env_file") and args.env_file and Path(args.env_file).is_file():
         env.read_env(args.env_file, recurse=False, override=True)
     if hasattr(args, "handler"):
+        ensure_standalone_secret_key(DOCCANO_HOME)
         django.setup()
         args.handler(args)
     else:
