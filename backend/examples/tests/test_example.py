@@ -1,11 +1,15 @@
+from django.conf import settings
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.utils.http import urlencode
 from rest_framework import status
 from rest_framework.reverse import reverse
 
-from .utils import make_assignment, make_doc, make_example_state
+from .utils import make_assignment, make_comment, make_doc, make_example_state
 from api.tests.utils import CRUDMixin
+from examples.models import Example
 from projects.models import ProjectType
-from projects.tests.utils import prepare_project
+from projects.tests.utils import make_project, prepare_project
 from users.tests.utils import make_user
 
 
@@ -129,6 +133,59 @@ class TestExampleListFilter(CRUDMixin):
         self.assert_filter(data={"confirmed": "True"}, user=user, expected=0)
 
 
+class TestExampleListQueries(CRUDMixin):
+    def setUp(self):
+        self.project = prepare_project(task=ProjectType.DOCUMENT_CLASSIFICATION)
+        self.url = reverse(viewname="example_list", args=[self.project.item.id]) + "?limit=10"
+
+    def add_examples(self, count):
+        for _ in range(count):
+            example = make_doc(self.project.item)
+            example.annotations_approved_by = self.project.approver
+            example.save()
+            for member in self.project.members:
+                make_assignment(self.project.item, example, member)
+            make_example_state(example, self.project.annotator)
+            make_comment(example, self.project.annotator)
+
+    def count_queries(self, user, confirmed):
+        self.client.force_login(user)
+        self.client.get(self.url)  # warm the content type cache
+        with CaptureQueriesContext(connection) as queries:
+            response = self.client.get(self.url)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        for item in response.data["results"]:
+            self.assertEqual(item["is_confirmed"], confirmed)
+            self.assertEqual(item["comment_count"], 1)
+            self.assertEqual(item["annotation_approver"], self.project.approver.username)
+            self.assertEqual(len(item["assignments"]), len(self.project.members))
+        return len(queries)
+
+    def assert_queries_do_not_grow(self, user, confirmed):
+        self.add_examples(2)
+        few = self.count_queries(user, confirmed)
+        self.add_examples(4)
+        many = self.count_queries(user, confirmed)
+        self.assertEqual(many, few)
+
+    def test_queries_do_not_grow_with_examples_for_admin(self):
+        # the states belong to the annotator
+        self.assert_queries_do_not_grow(self.project.admin, confirmed=False)
+
+    def test_queries_do_not_grow_with_examples_for_annotator(self):
+        self.assert_queries_do_not_grow(self.project.annotator, confirmed=True)
+
+    def test_queries_do_not_grow_with_examples_in_random_order_project(self):
+        self.project.item.random_order = True
+        self.project.item.save()
+        self.assert_queries_do_not_grow(self.project.annotator, confirmed=True)
+
+    def test_queries_do_not_grow_with_examples_in_collaborative_project(self):
+        self.project.item.collaborative_annotation = True
+        self.project.item.save()
+        self.assert_queries_do_not_grow(self.project.admin, confirmed=True)
+
+
 class TestExampleDetail(CRUDMixin):
     def setUp(self):
         self.project = prepare_project(task=ProjectType.DOCUMENT_CLASSIFICATION)
@@ -175,3 +232,25 @@ class TestExampleDetail(CRUDMixin):
 
     def test_denies_non_project_member_to_delete_example(self):
         self.assert_delete(self.non_member, status.HTTP_403_FORBIDDEN)
+
+
+class TestExampleDetailOfAnotherProject(CRUDMixin):
+    def setUp(self):
+        self.project = prepare_project(task=ProjectType.DOCUMENT_CLASSIFICATION)
+        other_project = make_project(ProjectType.DOCUMENT_CLASSIFICATION, ["other"], [settings.ROLE_PROJECT_ADMIN])
+        self.example = make_doc(other_project.item)
+        self.data = {"text": "changed"}
+        self.url = reverse(viewname="example_detail", args=[self.project.item.id, self.example.id])
+
+    def test_does_not_return_example(self):
+        for member in self.project.members:
+            self.assert_fetch(member, status.HTTP_404_NOT_FOUND)
+
+    def test_does_not_update_example(self):
+        self.assert_update(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.example.refresh_from_db()
+        self.assertEqual(self.example.text, "example")
+
+    def test_does_not_delete_example(self):
+        self.assert_delete(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.assertTrue(Example.objects.filter(pk=self.example.pk).exists())
