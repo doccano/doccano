@@ -34,10 +34,12 @@ class AssignmentList(generics.ListCreateAPIView):
 
 
 class AssignmentDetail(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Assignment.objects.all()
     serializer_class = AssignmentSerializer
     lookup_url_kwarg = "assignment_id"
     permission_classes = [IsAuthenticated & (IsProjectAdmin | IsProjectStaffAndReadOnly)]
+
+    def get_queryset(self):
+        return Assignment.objects.filter(project=self.kwargs["project_id"])
 
 
 class ResetAssignment(APIView):

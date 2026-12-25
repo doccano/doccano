@@ -23,6 +23,11 @@ class AssignmentSerializer(serializers.ModelSerializer):
         fields = ("id", "assignee", "example", "created_at", "updated_at")
         read_only_fields = ("id", "created_at", "updated_at")
 
+    def validate_example(self, example):
+        if example.project_id != self.context["view"].kwargs["project_id"]:
+            raise serializers.ValidationError("Example must be in the project")
+        return example
+
 
 class ExampleSerializer(serializers.ModelSerializer):
     annotation_approver = serializers.SerializerMethodField()
