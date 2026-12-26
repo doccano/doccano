@@ -40,6 +40,19 @@ class TestCategories(TestCase):
         self.categories.clean(self.project.item)
         self.assertEqual(len(self.categories), 2)
 
+    def test_clean_with_repeated_labels(self):
+        example_uuid1 = uuid.uuid4()
+        example_uuid2 = uuid.uuid4()
+        labels = [
+            CategoryLabel(example_uuid=example_uuid1, label="A"),
+            CategoryLabel(example_uuid=example_uuid1, label="B"),
+            CategoryLabel(example_uuid=example_uuid1, label="A"),
+            CategoryLabel(example_uuid=example_uuid2, label="A"),
+        ]
+        categories = Categories(labels, self.types)
+        categories.clean(self.project.item)
+        self.assertEqual(categories.labels, [labels[0], labels[1], labels[3]])
+
     def test_clean_with_exclusive_labels(self):
         self.project.item.single_class_classification = True
         self.project.item.save()
@@ -129,6 +142,18 @@ class TestTexts(TestCase):
     def test_clean(self):
         self.texts.clean(self.project.item)
         self.assertEqual(len(self.texts), 2)
+
+    def test_clean_with_repeated_texts(self):
+        example_uuid1 = uuid.uuid4()
+        example_uuid2 = uuid.uuid4()
+        labels = [
+            TextLabel(example_uuid=example_uuid1, text="A"),
+            TextLabel(example_uuid=example_uuid1, text="A"),
+            TextLabel(example_uuid=example_uuid2, text="A"),
+        ]
+        texts = Texts(labels, self.types)
+        texts.clean(self.project.item)
+        self.assertEqual(texts.labels, [labels[0], labels[2]])
 
     def test_save(self):
         self.texts.save_types(self.project.item)
