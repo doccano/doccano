@@ -1,6 +1,7 @@
 import abc
 from itertools import groupby
 from typing import Dict, List, Tuple
+from uuid import UUID
 
 from .examples import Examples
 from .label import Label
@@ -11,6 +12,14 @@ from labels.models import Relation as RelationModel
 from labels.models import Span as SpanModel
 from labels.models import TextLabel as TextLabelModel
 from projects.models import Project
+
+
+def drop_repeated_labels(labels: List[Label], attribute: str) -> List[Label]:
+    """Keep only the first of the labels that have the same value in the same example."""
+    unique: Dict[Tuple[UUID, str], Label] = {}
+    for label in labels:
+        unique.setdefault((label.example_uuid, getattr(label, attribute)), label)
+    return list(unique.values())
 
 
 class Labels(abc.ABC):
@@ -45,6 +54,7 @@ class Categories(Labels):
     label_model = CategoryModel
 
     def clean(self, project: Project):
+        self.labels = drop_repeated_labels(self.labels, "label")
         exclusive = getattr(project, "single_class_classification", False)
         if exclusive:
             groups = groupby(self.labels, lambda label: label.example_uuid)
@@ -79,6 +89,9 @@ class Spans(Labels):
 
 class Texts(Labels):
     label_model = TextLabelModel
+
+    def clean(self, project: Project):
+        self.labels = drop_repeated_labels(self.labels, "text")
 
 
 class Relations(Labels):

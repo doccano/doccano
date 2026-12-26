@@ -97,6 +97,13 @@ class TestImportClassificationData(TestImportData):
         self.import_dataset(filename, file_format, self.task, kwargs)
         self.assert_examples(dataset)
 
+    def test_jsonl_with_repeated_labels(self):
+        filename = "text_classification/example_repeated_labels.jsonl"
+        file_format = "JSONL"
+        dataset = [("exampleA", ["positive"]), ("exampleB", ["positive", "negative"])]
+        self.import_dataset(filename, file_format, self.task)
+        self.assert_examples(dataset)
+
     def test_csv(self):
         filename = "text_classification/example.csv"
         file_format = "CSV"
@@ -266,6 +273,13 @@ class TestImportSeq2seqData(TestImportData):
         filename = "seq2seq/example.jsonl"
         file_format = "JSONL"
         dataset = [("exampleA", ["label1"]), ("exampleB", [])]
+        self.import_dataset(filename, file_format, self.task)
+        self.assert_examples(dataset)
+
+    def test_jsonl_with_repeated_labels(self):
+        filename = "seq2seq/example_repeated_labels.jsonl"
+        file_format = "JSONL"
+        dataset = [("exampleA", ["label1"]), ("exampleB", ["label1"])]
         self.import_dataset(filename, file_format, self.task)
         self.assert_examples(dataset)
 
