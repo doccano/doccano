@@ -15,7 +15,7 @@ class CommentList(generics.ListCreateAPIView):
     filter_backends = (DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter)
     filterset_fields = ["example"]
     search_fields = ("text",)
-    ordering_fields = ("created_at", "example")
+    ordering_fields = ("created_at", "example", "id")
 
     def get_queryset(self):
         queryset = Comment.objects.filter(example__project_id=self.kwargs["project_id"])

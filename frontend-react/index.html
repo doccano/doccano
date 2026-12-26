@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <script>
+      const systemDark = matchMedia('(prefers-color-scheme: dark)').matches
+      let dark = systemDark
+      try {
+        const theme = localStorage.getItem('doccano.theme')
+        const legacy = localStorage.getItem('dark')
+        if (theme === 'dark' || theme === 'light') {
+          dark = theme === 'dark'
+        } else if (theme !== 'system' && (legacy === 'true' || legacy === 'false')) {
+          dark = legacy === 'true'
+        }
+      } catch {
+        // Use the device preference when storage is blocked.
+      }
+      document.documentElement.classList.toggle('dark', dark)
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+      name="description"
+      content="Label text with your team and build datasets for machine learning."
+    >
+    <title>doccano | Open-source text annotation</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

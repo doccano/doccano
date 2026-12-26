@@ -93,10 +93,11 @@ ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 
 # Django templates
+client_dir = path.join(BASE_DIR, "client/react")
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [path.join(BASE_DIR, "client/dist")],
+        "DIRS": [client_dir],
         "APP_DIRS": True,
         "OPTIONS": {
             "context_processors": [
@@ -113,9 +114,8 @@ TEMPLATES = [
 # https://docs.djangoproject.com/en/2.0/howto/static-files/
 STATIC_URL = "/static/"
 STATIC_ROOT = path.join(BASE_DIR, "staticfiles")
-STATICFILES_DIRS = [
-    path.join(BASE_DIR, "client/dist/static"),
-]
+STATICFILES_DIRS = [("react/assets", path.join(client_dir, "dist/assets"))]
+
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
     "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
@@ -238,7 +238,7 @@ ALLOWED_HOSTS = ["*"]
 
 if DEBUG:
     CORS_ORIGIN_ALLOW_ALL = True
-    CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:3000", "http://0.0.0.0:3000", "http://localhost:3000"]
+    CSRF_TRUSTED_ORIGINS = ["http://127.0.0.1:5173", "http://0.0.0.0:5173", "http://localhost:5173"]
     CSRF_TRUSTED_ORIGINS += env.list("CSRF_TRUSTED_ORIGINS", [])
 
 # Batch size for importing data

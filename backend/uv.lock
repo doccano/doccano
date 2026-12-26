@@ -750,7 +750,7 @@ wheels = [
 
 [[package]]
 name = "doccano"
-version = "1.8.5"
+version = "1.8.7"
 source = { editable = "." }
 dependencies = [
     { name = "auto-labeling-pipeline" },
@@ -861,7 +861,7 @@ dev = [
     { name = "black", specifier = ">=26.10.1,<27" },
     { name = "coverage", specifier = ">=6.3.1,<7" },
     { name = "flake8", specifier = ">=7.0,<8" },
-    { name = "isort", extras = ["pyproject"], specifier = ">=5.10.1,<6" },
+    { name = "isort", specifier = ">=5.10.1,<6" },
     { name = "model-mommy", specifier = ">=2.0.0,<3" },
     { name = "mypy", specifier = ">=1.4.1,<2" },
     { name = "pyproject-flake8", specifier = ">=7.0,<8" },

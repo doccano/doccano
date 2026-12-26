@@ -172,6 +172,16 @@ class TestDataLabeling:
 class TestCategoryCreation(TestDataLabeling, CRUDMixin):
     view_name = "category_list"
 
+    def test_invalid_single_label_replacement_keeps_existing_category(self):
+        self.project.item.single_class_classification = True
+        self.project.item.save(update_fields=["single_class_classification"])
+        original = self.assert_create(self.project.admin, status.HTTP_201_CREATED)
+
+        response = self.client.post(self.url, {"label": 0}, format="json")
+
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.assertTrue(Category.objects.filter(pk=original.data["id"], example=self.doc).exists())
+
 
 class TestSpanCreation(TestDataLabeling, CRUDMixin):
     task = ProjectType.SEQUENCE_LABELING

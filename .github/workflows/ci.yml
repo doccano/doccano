@@ -43,20 +43,25 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: ./frontend
+        working-directory: ./frontend-react
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: frontend-react/package.json
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
-      - name: Install Yarn
-        run: npm install -g yarn
-      - name: Install npm modules
-        run: yarn install --frozen-lockfile
+          node-version-file: .nvmrc
+          cache: pnpm
+          cache-dependency-path: frontend-react/pnpm-lock.yaml
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
       - name: Lint
-        run: yarn lint
-      - name: Prettier
-        run: yarn lint:prettier
+        run: pnpm lint
+      - name: Check formatting
+        run: pnpm format:check
+      - name: Type-check and build
+        run: pnpm build
 
   docker-lint:
     runs-on: ubuntu-latest

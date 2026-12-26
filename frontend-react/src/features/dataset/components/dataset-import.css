@@ -1,0 +1,13 @@
+.dataset-import-files .filepond--root {
+  margin-bottom: 0;
+  font: inherit;
+}
+
+.dataset-import-files .filepond--panel-root {
+  background-color: var(--muted);
+}
+
+.dataset-import-files .filepond--drop-label,
+.dataset-import-files .filepond--label-action {
+  color: var(--foreground);
+}

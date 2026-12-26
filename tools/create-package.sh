@@ -3,19 +3,15 @@
 set -o errexit
 set -o nounset
 
-mkdir -p backend/client
-
 # Build frontend
-cd frontend
-export PUBLIC_PATH="/static/_nuxt/"
-yarn install
-yarn build
-cp -r dist ../backend/client/
+cd frontend-react
+pnpm install --frozen-lockfile
+pnpm build
 
 # Install backend dependencies and collect static files
 cd ../backend
 uv sync --locked
-uv run --locked task collectstatic
+uv run --locked python manage.py collectstatic --noinput --clear
 
 # Build Python package
 cd ..

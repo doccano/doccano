@@ -94,6 +94,13 @@ class TestMemberRoleDetailAPI(CRUDMixin):
     def test_allows_project_admin_to_change_member_role(self):
         self.assert_update(self.project.admin, status.HTTP_200_OK)
 
+    def test_member_lookup_is_scoped_to_the_project(self):
+        other_project = prepare_project()
+        member = Member.objects.get(project=self.project.item, user=self.project.approver)
+        self.url = reverse(viewname="member_detail", args=[other_project.item.id, member.id])
+        self.assert_fetch(other_project.admin, status.HTTP_404_NOT_FOUND)
+        self.assert_update(other_project.admin, status.HTTP_404_NOT_FOUND)
+
     def test_denies_project_staff_to_change_member_role(self):
         for member in self.project.staffs:
             self.assert_update(member, status.HTTP_403_FORBIDDEN)

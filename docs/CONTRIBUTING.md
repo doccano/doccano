@@ -86,18 +86,13 @@ Explain the suggestion and include additional details to help developers underst
 
         $ uv run celery --app=config worker --loglevel=INFO --concurrency=1
 
-    The doccano frontend is built in Node.js and uses Yarn as a package manager. If you haven't installed them yet, please see Node.js and Yarn documentation.
+    In a separate terminal, start the React development server with Node.js 24 and pnpm:
 
-    First, to install the defined dependencies for our project, just run the install command.
+        $ cd frontend-react
+        $ pnpm install --frozen-lockfile
+        $ pnpm dev
 
-        $ cd frontend
-        $ yarn install
-
-    Then run the dev command to serve with hot reload at :
-
-        $ yarn dev
-
-    Now, you can access to the frontend at <http://127.0.0.1:3000/>.
+    Open <http://localhost:5173/>.
 
 1. **Implement your changes:** Use your preferred text editor to modify the `doccano` source code. Be sure to keep your changes focused and in scope, and follow the coding conventions described below! Document your code as you write it. Run your changes against any existing tests and add new ones as needed to validate your changes; make sure you don’t accidentally break existing functionality! Several common commands can be accessed via `uv run task`:
 
@@ -109,9 +104,9 @@ Explain the suggestion and include additional details to help developers underst
 
     For the frontend, you can execute the following commands:
 
-        $ yarn lintfix
-        $ yarn precommit
-        $ yarn fix:prettier
+        $ pnpm lint
+        $ pnpm format:check
+        $ pnpm build
 
 1. **Push commits to your forked repository:** Group changes into atomic git commits, then push them to your `origin` repository. There's no need to wait until all changes are final before pushing — it's always good to have a backup, in case something goes wrong in your local copy.
 

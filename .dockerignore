@@ -14,12 +14,14 @@ backend/media
 backend/filepond-temp-uploads
 backend/stored_uploads
 backend/staticfiles
+backend/client/
 backend/venv
 backend/.venv
 backend/**/__pycache__/
 backend/.mypy_cache
 
-frontend/.nuxt/
-frontend/coverage/
-frontend/dist/
-frontend/node_modules/
+frontend/
+frontend-react/dist/
+frontend-react/node_modules/
+node_modules/
+.pnpm-store/

@@ -115,6 +115,39 @@ class TestProjectDetailAPI(CRUDMixin):
         for member in self.project.staffs:
             self.assert_update(member, status.HTTP_403_FORBIDDEN)
 
+    def test_allows_admin_to_save_guideline_markdown_without_trimming(self):
+        guideline = "    print('hello')\n\nFirst line  \nSecond line\n"
+        self.client.force_login(self.project.admin)
+
+        for value in (guideline, ""):
+            with self.subTest(guideline=value):
+                response = self.client.patch(self.url, {"guideline": value}, format="json")
+                self.assertEqual(response.status_code, status.HTTP_200_OK)
+                self.project.item.refresh_from_db()
+                self.assertEqual(self.project.item.guideline, value)
+
+    def test_updates_project_settings_and_tags_together(self):
+        project = self.project.item
+        keep = project.tags.create(text="keep")
+        project.tags.create(text="remove")
+        self.client.force_login(self.project.admin)
+        payload = {"name": "Updated project", "random_order": True, "tag_names": ["keep", "new", "new"]}
+
+        for _ in range(2):
+            response = self.client.patch(self.url, payload, format="json")
+            self.assertEqual(response.status_code, status.HTTP_200_OK)
+            self.assertEqual(response.data["name"], payload["name"])
+            self.assertTrue(response.data["random_order"])
+            self.assertEqual({tag["text"] for tag in response.data["tags"]}, {"keep", "new"})
+            self.assertEqual(len(response.data["tags"]), 2)
+            self.assertEqual(project.tags.get(text="keep").id, keep.id)
+
+        response = self.client.patch(self.url, {"name": "Invalid tags", "tag_names": [""]}, format="json")
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        project.refresh_from_db()
+        self.assertEqual(project.name, payload["name"])
+        self.assertEqual(project.tags.count(), 2)
+
     def test_denies_non_member_to_update_project(self):
         self.assert_update(self.non_member, status.HTTP_403_FORBIDDEN)
 

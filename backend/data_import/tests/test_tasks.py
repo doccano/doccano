@@ -153,6 +153,7 @@ class TestImportClassificationData(TestImportData):
         file_format = "JSONL"
         response = self.import_dataset(filename, file_format, self.task)
         self.assert_parse_error(response)
+        self.assertEqual(response["error"][0]["filename"], filename)
 
     def test_wrong_json(self):
         filename = "text_classification/example.jsonl"

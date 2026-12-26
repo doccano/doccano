@@ -1,7 +1,32 @@
-from django.db.models import Count, Q, QuerySet
+from django.db.models import Exists, OuterRef, Q, QuerySet, Subquery, TextField
+from django.db.models.functions import Cast
 from django_filters.rest_framework import BooleanFilter, CharFilter, FilterSet
+from rest_framework.filters import OrderingFilter
 
-from .models import Example
+from .models import Assignment, Example, ExampleState
+
+
+def confirmed_for(user):
+    states = ExampleState.objects.filter(example_id=OuterRef("pk"))
+    return Exists(states.filter(Q(confirmed_by=user) | Q(example__project__collaborative_annotation=True)))
+
+
+class ExampleOrderingFilter(OrderingFilter):
+    def filter_queryset(self, request, queryset, view):
+        ordering = self.get_ordering(request, queryset, view)
+        if not ordering:
+            return queryset
+
+        fields = {field.lstrip("-") for field in ordering}
+        aliases = {}
+        if "status" in fields:
+            aliases["status"] = confirmed_for(request.user)
+        if "metadata" in fields:
+            aliases["metadata"] = Cast("meta", TextField())
+        if "assignee_name" in fields:
+            assignees = Assignment.objects.filter(example_id=OuterRef("pk")).order_by("assignee__username")
+            aliases["assignee_name"] = Subquery(assignees.values("assignee__username")[:1])
+        return queryset.alias(**aliases).order_by(*ordering, "id")
 
 
 class ExampleFilter(FilterSet):
@@ -10,18 +35,7 @@ class ExampleFilter(FilterSet):
     assignee = CharFilter(method="filter_by_assignee")
 
     def filter_by_state(self, queryset, field_name, is_confirmed: bool):
-        queryset = queryset.annotate(
-            num_confirm=Count(
-                expression=field_name,
-                filter=Q(**{f"{field_name}__confirmed_by": self.request.user})
-                | Q(project__collaborative_annotation=True),
-            )
-        )
-        if is_confirmed:
-            queryset = queryset.filter(num_confirm__gte=1)
-        else:
-            queryset = queryset.filter(num_confirm__lte=0)
-        return queryset
+        return queryset.alias(confirmed_status=confirmed_for(self.request.user)).filter(confirmed_status=is_confirmed)
 
     def filter_by_label(self, queryset: QuerySet, field_name: str, label: str) -> QuerySet:
         """Filter examples by a given label name.
@@ -50,7 +64,7 @@ class ExampleFilter(FilterSet):
             | Q(bboxes__label__text=label)
             | Q(segmentations__label__text=label)
         )
-        return queryset
+        return queryset.distinct()
 
     def filter_by_assignee(self, queryset: QuerySet, field_name: str, assignee: str) -> QuerySet:
         return queryset.filter(assignments__assignee__username=assignee)

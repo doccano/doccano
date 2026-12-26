@@ -31,6 +31,14 @@ class TestExampleListAPI(CRUDMixin):
             for item in response.data["results"]:
                 self.assertIn("text", item)
 
+    def test_locate_respects_ordering_and_assignments(self):
+        other = make_doc(self.project.item)
+        list_url = self.url
+        self.url = f"{list_url}?ordering=-created_at&locate={self.example.id}"
+        self.assertEqual(self.assert_fetch(self.project.admin, status.HTTP_200_OK).data, {"offset": 1})
+        self.url = f"{list_url}?locate={other.id}"
+        self.assertEqual(self.assert_fetch(self.project.annotator, status.HTTP_200_OK).data, {"offset": None})
+
     def test_denies_non_project_member_to_list_examples(self):
         self.assert_fetch(self.non_member, status.HTTP_403_FORBIDDEN)
 
@@ -67,6 +75,20 @@ class TestExampleListAPI(CRUDMixin):
         make_example_state(self.example, self.project.admin)
         response = self.assert_fetch(self.project.annotator, status.HTTP_200_OK)
         self.assertFalse(response.data["results"][0]["is_confirmed"])
+
+    def test_sorts_by_status_before_paginating(self):
+        finished = make_doc(self.project.item)
+        make_example_state(finished, self.project.admin)
+        url = self.url
+        for ordering, offset, expected in [
+            ("-status", 0, finished),
+            ("status", 0, self.example),
+            ("status", 1, finished),
+        ]:
+            with self.subTest(ordering=ordering, offset=offset):
+                self.url = f"{url}?ordering={ordering}&limit=1&offset={offset}"
+                response = self.assert_fetch(self.project.admin, status.HTTP_200_OK)
+                self.assertEqual([example["id"] for example in response.data["results"]], [expected.id])
 
 
 class TestExampleListCollaborative(CRUDMixin):
@@ -194,6 +216,13 @@ class TestExampleDetail(CRUDMixin):
 
     def test_denies_non_project_member_to_get_example(self):
         self.assert_fetch(self.non_member, status.HTTP_403_FORBIDDEN)
+
+    def test_example_detail_is_scoped_to_project(self):
+        other_project = prepare_project(task=ProjectType.DOCUMENT_CLASSIFICATION)
+        example = make_doc(other_project.item)
+        self.url = reverse(viewname="example_detail", args=[self.project.item.id, example.id])
+        self.assert_fetch(self.project.admin, status.HTTP_404_NOT_FOUND)
+        self.assert_update(self.project.admin, status.HTTP_404_NOT_FOUND)
 
     def test_denies_unauthenticated_user_to_get_example(self):
         self.assert_fetch(expected=status.HTTP_403_FORBIDDEN)

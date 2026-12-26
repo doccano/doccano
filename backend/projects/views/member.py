@@ -42,6 +42,9 @@ class MemberDetail(generics.RetrieveUpdateAPIView):
     lookup_url_kwarg = "member_id"
     permission_classes = [IsAuthenticated & IsProjectAdmin]
 
+    def get_queryset(self):
+        return super().get_queryset().filter(project_id=self.kwargs["project_id"])
+
     def perform_update(self, serializer):
         project_id = self.kwargs["project_id"]
         member_id = self.kwargs["member_id"]

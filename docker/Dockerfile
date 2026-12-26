@@ -2,17 +2,11 @@ ARG PYTHON_VERSION="3.12-slim-trixie"
 ARG NODE_VERSION="24-bookworm-slim"
 FROM node:${NODE_VERSION} AS frontend-builder
 
-COPY frontend/ /frontend/
-WORKDIR /frontend
-ENV PUBLIC_PATH="/static/_nuxt/"
-# hadolint ignore=DL3008
-RUN apt-get update \
- && apt-get install -y --no-install-recommends git python3 make g++ ca-certificates \
- && git config --global url."https://github.com/".insteadOf git://github.com/ \
- && yarn install --frozen-lockfile --network-timeout 1000000 \
- && yarn build \
- && apt-get clean \
- && rm -rf /var/lib/apt/lists/*
+WORKDIR /app/frontend-react
+COPY frontend-react/package.json frontend-react/pnpm-lock.yaml ./
+RUN corepack enable && pnpm install --frozen-lockfile
+COPY frontend-react/ ./
+RUN pnpm build
 
 FROM python:${PYTHON_VERSION} AS backend-builder
 
@@ -54,7 +48,7 @@ COPY --from=backend-builder /usr/local/bin/gunicorn /usr/local/bin/gunicorn
 
 COPY --chown=doccano:doccano . /doccano
 WORKDIR /doccano/backend
-COPY --from=frontend-builder /frontend/dist /doccano/backend/client/dist
+COPY --from=frontend-builder /app/backend/client/react/dist /doccano/backend/client/react/dist
 RUN python manage.py collectstatic --noinput \
  && chown -R doccano:doccano .
 
@@ -69,7 +63,6 @@ ENV SECRET_KEY="change-me-in-production"
 ENV PORT="8000"
 ENV WORKERS="2"
 ENV CELERY_WORKERS="2"
-ENV GOOGLE_TRACKING_ID=""
 ENV DJANGO_SETTINGS_MODULE="config.settings.production"
 
 USER 1000:1000

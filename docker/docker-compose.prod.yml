@@ -1,8 +1,10 @@
-version: "3.7"
 services:
 
   backend:
     image: doccano/doccano:backend
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.prod
     volumes:
       - static_volume:/backend/staticfiles
       - media:/backend/media
@@ -68,6 +70,9 @@ services:
 
   nginx:
     image: doccano/doccano:frontend
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.nginx
     command: >
       /bin/sh -c
       "envsubst '
@@ -76,12 +81,10 @@ services:
       > /etc/nginx/nginx.conf
       && nginx -g 'daemon off;'"
     environment:
-      API_URL: "http://backend:8000"
-      GOOGLE_TRACKING_ID: ""
       WORKER_PROCESSES: "auto"
     volumes:
-      - static_volume:/static
-      - media:/media
+      - static_volume:/static:ro
+      - media:/media:ro
     ports:
       - 80:8080
     depends_on:

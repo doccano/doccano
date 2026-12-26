@@ -2,6 +2,7 @@ from functools import partial
 from typing import Type
 
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
@@ -16,6 +17,7 @@ from .serializers import (
     SpanSerializer,
     TextLabelSerializer,
 )
+from examples.models import Example
 from labels.models import (
     BoundingBox,
     Category,
@@ -83,9 +85,18 @@ class CategoryListAPI(BaseListAPI):
     serializer_class = CategorySerializer
 
     def create(self, request, *args, **kwargs):
-        if self.project.single_class_classification:
+        if not self.project.single_class_classification:
+            return super().create(request, *args, **kwargs)
+
+        with transaction.atomic():
+            get_object_or_404(
+                Example.objects.select_for_update(), pk=self.kwargs["example_id"], project_id=self.kwargs["project_id"]
+            )
             self.get_queryset().delete()
-        return super().create(request, args, kwargs)
+            response = super().create(request, *args, **kwargs)
+            if not status.is_success(response.status_code):
+                transaction.set_rollback(True)
+            return response
 
 
 class CategoryDetailAPI(BaseDetailAPI):

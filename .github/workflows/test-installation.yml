@@ -2,7 +2,7 @@ name: Test installation and doccano commands
 
 on:
   schedule:
-    - cron: '15 22 * * *'
+    - cron: "15 22 * * *"
 
 jobs:
   test:
@@ -10,7 +10,7 @@ jobs:
     strategy:
       matrix:
         os: [macos-latest, ubuntu-latest, windows-latest]
-        python-version: ['3.12']
+        python-version: ["3.12"]
     steps:
       - name: Set up Python
         uses: actions/setup-python@v5
