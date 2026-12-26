@@ -17,19 +17,27 @@ import dj_database_url
 from environs import Env, EnvError
 from furl import furl
 
+from .secret_key import generate_development_secret_key, validate_production_secret_key
+
 # Build paths inside the project like this: path.join(BASE_DIR, ...)
 BASE_DIR = path.dirname(path.dirname(path.dirname(path.abspath(__file__))))
 
 env = Env()
 env.read_env(path.join(BASE_DIR, ".env"), recurse=False)
 
+# SECURITY WARNING: don't run with debug turned on in production!
+DEBUG = env.bool("DEBUG", True)
+
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/2.0/howto/deployment/checklist/
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = env("SECRET_KEY", "v8sk33sy82!uw3ty=!jjv5vp7=s2phrzw(m(hrn^f7e_#1h2al")
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = env.bool("DEBUG", True)
+_raw_secret_key = env("SECRET_KEY", "")
+if DEBUG and not _raw_secret_key.strip():
+    SECRET_KEY = generate_development_secret_key()
+elif DEBUG:
+    SECRET_KEY = _raw_secret_key
+else:
+    SECRET_KEY = validate_production_secret_key(_raw_secret_key)
 
 # Application definition
 INSTALLED_APPS = [

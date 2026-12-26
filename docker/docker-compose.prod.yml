@@ -15,6 +15,7 @@ services:
       DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable"
       ALLOW_SIGNUP: "False"
       DEBUG: "False"
+      SECRET_KEY: "${SECRET_KEY:?SECRET_KEY must be set}"
       DJANGO_SETTINGS_MODULE: "config.settings.production"
     depends_on:
       - postgres
@@ -32,6 +33,7 @@ services:
       PYTHONUNBUFFERED: "1"
       CELERY_BROKER_URL: "amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq"
       DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable"
+      SECRET_KEY: "${SECRET_KEY:?SECRET_KEY must be set}"
       DJANGO_SETTINGS_MODULE: "config.settings.production"
     depends_on:
       - postgres
@@ -46,6 +48,7 @@ services:
       PYTHONUNBUFFERED: "1"
       CELERY_BROKER_URL: "amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq"
       DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable"
+      SECRET_KEY: "${SECRET_KEY:?SECRET_KEY must be set}"
       DJANGO_SETTINGS_MODULE: "config.settings.production"
       FLOWER_BASIC_AUTH: "${FLOWER_BASIC_AUTH}" # Format "username:password"
     depends_on:

@@ -63,9 +63,6 @@ ENV DATABASE_URL="sqlite:////data/doccano.db"
 
 ENV DEBUG="False"
 ENV STANDALONE="True"
-# Placeholder for standalone use. Supply the production secret at runtime.
-# hadolint ignore=DL3064
-ENV SECRET_KEY="change-me-in-production"
 ENV PORT="8000"
 ENV WORKERS="2"
 ENV CELERY_WORKERS="2"
