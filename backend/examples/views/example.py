@@ -46,6 +46,12 @@ class ExampleList(generics.ListCreateAPIView):
             Prefetch("assignments", queryset=Assignment.objects.select_related("assignee")),
         )
 
+    def filter_queryset(self, queryset):
+        queryset = super().filter_queryset(queryset)
+        # created_at and score can be equal, so without a tie-breaker the pages can overlap
+        ordering = queryset.query.order_by or self.model._meta.ordering
+        return queryset.order_by(*ordering, "id")
+
     def perform_create(self, serializer):
         serializer.save(project=self.project)
 
