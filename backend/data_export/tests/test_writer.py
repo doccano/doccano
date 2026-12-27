@@ -59,6 +59,14 @@ class TestFastText(unittest.TestCase):
         loaded_dataset = open(file, encoding="utf-8").read().strip()
         self.assertEqual(loaded_dataset, self.expected)
 
+    def test_write_text_with_csv_special_characters(self):
+        file = "tmp.txt"
+        self.addCleanup(os.remove, file)
+        dataset = pd.Series(['__label__A Hello, "world"', "__label__B first line\nsecond line"])
+        FastTextWriter.write(file, dataset)
+        with open(file, encoding="utf-8") as f:
+            self.assertEqual(f.read(), '__label__A Hello, "world"\n__label__B first line second line\n')
+
 
 class TestWriterFactory(unittest.TestCase):
     def test_unsupported_format(self):
