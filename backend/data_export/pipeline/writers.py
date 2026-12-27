@@ -41,4 +41,7 @@ class FastTextWriter(Writer):
 
     @staticmethod
     def write(file, dataset: pd.DataFrame):
-        dataset.to_csv(file, index=False, encoding="utf-8", header=False)
+        # fastText reads one example per line and does not know about CSV quoting.
+        lines = pd.DataFrame(dataset).fillna("").to_numpy().ravel()
+        with open(file, "w", encoding="utf-8") as f:
+            f.writelines(" ".join(line.splitlines()) + "\n" for line in lines)
